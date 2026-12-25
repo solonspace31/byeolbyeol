@@ -1,4 +1,5 @@
 // 두 폰 실제 흐름 시험. 에뮬레이터를 켜고 `npm run build:test` 한 뒤 실행한다.
+// E2E_DIST=dist 이면 실제 저장 공간으로 시험하고, 끝나면 만든 기록과 익명 계정을 지운다.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
@@ -7,10 +8,12 @@ import assert from 'node:assert/strict';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
 const SHOTS = process.env.SHOTS;
+const DIST = process.env.E2E_DIST ?? 'dist-test';
+const LIVE = DIST === 'dist';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const server = createServer(async (q, r) => {
   const path = new URL(q.url, 'http://x').pathname;
-  try { const f = path === '/' ? '/index.html' : path; const b = await readFile(`dist-test${f}`); r.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'text/plain' }); r.end(b); } catch { r.writeHead(404); r.end(); }
+  try { const f = path === '/' ? '/index.html' : path; const b = await readFile(`${DIST}${f}`); r.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'text/plain' }); r.end(b); } catch { r.writeHead(404); r.end(); }
 }).listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
 const url = `http://127.0.0.1:${server.address().port}/`;
@@ -19,7 +22,7 @@ const browser = await chromium.launch();
 const errors = [];
 async function phone(name, device) {
   const ctx = await browser.newContext({ ...devices[device], locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
-  ctx.setDefaultTimeout(8000);
+  ctx.setDefaultTimeout(LIVE ? 15000 : 8000);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   await page.goto(url);
@@ -105,4 +108,14 @@ try {
   console.log('두 폰 시험 통과');
 } catch (e) { console.log('실패', e.message.split('\n').slice(0, 6).join('\n'), errors); process.exitCode = 1;
   if (SHOTS) for (const [i, c] of browser.contexts().entries()) await c.pages()[0]?.screenshot({ path: `${SHOTS}/fail-${i}.png` }); }
+if (LIVE) for (const c of browser.contexts()) {
+  const page = c.pages()[0];
+  try {
+    const erase = page.getByRole('button', { name: '모든 기록 지우기' });
+    if (process.exitCode && c === browser.contexts()[0]) { await page.goto(url); await page.locator('.tabs button', { hasText: '연결' }).click(); await erase.click(); await page.getByRole('button', { name: '모두 지우기' }).click(); await page.getByText('이 폰은 누가 쓰나요?').waitFor(); }
+    const { firebaseConfig } = await import('../src/config.js');
+    const gone = await page.evaluate((key) => new Promise((done) => { const o = indexedDB.open('firebaseLocalStorageDb'); o.onsuccess = () => { const g = o.result.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').getAll(); g.onsuccess = async () => { let n = 0; for (const x of g.result) if (x.value?.stsTokenManager) n += (await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${key}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: x.value.stsTokenManager.accessToken }) })).ok ? 1 : 0; done(n); }; }; }), firebaseConfig.apiKey);
+    console.log('지운 시험용 계정', gone);
+  } catch (e) { console.log('정리 실패', e.message.split('\n')[0]); }
+}
 await browser.close(); server.close();

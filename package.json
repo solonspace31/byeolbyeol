@@ -12,7 +12,8 @@
     "build": "node build.mjs",
     "build:demo": "node build.mjs --demo",
     "build:test": "node build.mjs --emulator",
-    "test:e2e": "node tests/e2e.mjs"
+    "test:e2e": "node tests/e2e.mjs",
+    "test:live": "node tests/live-rules.mjs && E2E_DIST=dist node tests/e2e.mjs"
   },
   "keywords": [],
   "author": "",
