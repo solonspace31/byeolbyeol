@@ -164,3 +164,18 @@ test('연결을 끊으면 그 폰은 시작 화면으로, 모두 지우면 아�
   assert.equal(mom.view.status, 'none');
   await kid.until((v) => v.status === 'lost', 'kid lost after erase');
 });
+
+test('초기화는 부모만 할 수 있고, 아이는 다시 낼 수 있다', async () => {
+  const { mom, kid } = await family();
+  const m = kid.view.missions[0];
+  await kid.store.run('submitClaim', m.id);
+  await mom.until((v) => v.claims.length === 1);
+  await mom.store.run('approve', mom.view.claims[0].id);
+  await kid.until((v) => v.claims[0]?.status === 'approved' && v.family.stars === m.stars);
+  await denied(kid.store.run('resetMissions'));
+  await mom.store.run('resetMissions');
+  await kid.until((v) => v.claims.length === 0, 'reset');
+  assert.equal(kid.view.family.stars, m.stars);
+  await kid.store.run('submitClaim', m.id);
+  await mom.until((v) => v.claims[0]?.status === 'pending');
+});

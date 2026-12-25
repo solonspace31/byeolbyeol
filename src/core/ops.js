@@ -81,6 +81,17 @@ export function sendBack(s, id) {
   return [{ op: 'update', at: `claims/${id}`, data: { status: 'returned', at: now() } }];
 }
 
+// 아이 화면의 오늘 미션을 "다 했어요!" 누르기 전으로 되돌린다. 받은 별과 지난 날 기록은 건드리지 않는다.
+export function todayClaims(s, date = new Date()) {
+  const ids = s.missions.filter((m) => !m.finished).map((m) => claimId(m, date));
+  return s.claims.filter((c) => ids.includes(c.id));
+}
+export function resetMissions(s, date = new Date()) {
+  const list = todayClaims(s, date);
+  need(list.length, 'nothing');
+  return list.map((c) => ({ op: 'delete', at: `claims/${c.id}` }));
+}
+
 const nextOrder = (list) => list.reduce((n, x) => Math.max(n, x.order + 1), 0);
 
 export function saveMission(s, m) {

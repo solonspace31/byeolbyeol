@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { MISSION_ICONS, MISSION_IDEAS, REWARD_ICONS, REWARD_IDEAS } from '../core/catalog.js';
 import { dayKey } from '../core/day.js';
+import { todayClaims } from '../core/ops.js';
 import { josa } from '../core/josa.js';
 import { levelOf } from '../core/level.js';
 import { Buddy } from './Buddy.jsx';
@@ -93,13 +94,23 @@ function Editor({ kind, item, ideas, icons, onSave, onDelete, onClose }) {
   );
 }
 
-function Missions({ v, act }) {
+function Missions({ v, act, setAsk, tell }) {
   const [edit, setEdit] = useState(null);
+  const reset = () => {
+    const today = todayClaims(v), waiting = today.filter((c) => c.status === 'pending').length;
+    if (!today.length) { tell(say({ code: 'nothing' })); return; }
+    setAsk({
+      title: '오늘 미션을 초기화할까요?',
+      body: `아이가 오늘 미션을 처음부터 다시 할 수 있어요. 오늘 한 일 기록은 지워지지만, 이미 받은 별은 그대로 남아요.${waiting ? ` 확인을 기다리는 미션 ${waiting}개도 사라지니, 별을 주려면 먼저 도장을 찍어 주세요.` : ''}`,
+      yes: '초기화하기', danger: true, onYes: async () => { await act('resetMissions'); },
+    });
+  };
   const live = v.missions.filter((m) => !m.finished), over = v.missions.filter((m) => m.finished);
   return (
     <div class="scroll">
       <header class="top"><h1>미션</h1><button class="main" onClick={() => setEdit({})}><Glyph name="plus" size={20} />미션 추가</button></header>
       <section class="pad">
+        {live.length > 0 && <button class="quiet big reset" onClick={reset}><Glyph name="reset" size={22} />오늘 미션 초기화</button>}
         {live.length > 0 && <p class="hint">미션을 누르면 이름, 별 개수, 그림을 바꾸거나 지울 수 있어요.</p>}
         {!live.length && <p class="empty">미션이 없어요. "미션 추가"를 눌러 첫 미션을 만들어 주세요.</p>}
         <ul class="rows">{live.map((m) => <li key={m.id}><button class="row tap" onClick={() => setEdit(m)}><Icon name={m.icon} /><span class="grow"><strong>{m.title}</strong><small><Stars n={m.stars} />{m.repeat === 'daily' ? '매일' : '한 번만'}</small></span><span class="edit"><Glyph name="pencil" size={18} />고치기</span></button></li>)}</ul>

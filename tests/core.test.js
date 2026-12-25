@@ -139,3 +139,19 @@ test('조사: 받침과 숫자 소리에 맞춘다', () => {
   assert.equal(josa('몽실', '은', '는'), '몽실은');
   assert.deepEqual([2, 3, 4, 5, 6, 9, 10].map((n) => josa(n, '이', '가')), ['2가', '3이', '4가', '5가', '6이', '9가', '10이']);
 });
+
+test('초기화: 오늘 미션은 처음으로, 별과 어제 기록은 그대로', () => {
+  let s = fresh(); const m = daily(s), o = once(s), other = s.missions.find((x) => x.repeat === 'daily' && x.id !== m.id);
+  assert.throws(() => run(s, 'resetMissions', D1), /nothing/);
+  s = run(s, 'submitClaim', m.id, D1);
+  s = run(s, 'approve', s.claims[0].id);
+  s = applyWrites(s, ops.submitClaim(s, other.id, D1), D1);
+  for (const x of [m, o]) s = applyWrites(s, ops.submitClaim(s, x.id, D2), D2);
+  s = applyWrites(s, ops.approve(s, `${m.id}_20261226`), D2);
+  s = applyWrites(s, ops.resetMissions(s, D2), D2);
+  assert.deepEqual([m, o].map((x) => ops.missionState(s, x, D2)), ['todo', 'todo']);
+  assert.equal(s.family.stars, 4); assert.equal(s.family.total, 4);
+  assert.deepEqual(s.claims.map((c) => [c.day, c.status]).sort(), [['20261225', 'approved'], ['20261225', 'pending']]);
+  s = applyWrites(s, ops.submitClaim(s, m.id, D2), D2);
+  assert.equal(ops.missionState(s, m, D2), 'pending');
+});

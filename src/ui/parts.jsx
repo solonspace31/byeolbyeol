@@ -12,6 +12,7 @@ const SAY = {
   already: '이미 한 일이에요.',
   'not-pending': '이미 확인한 미션이에요.',
   'not-requested': '이미 처리한 선물이에요.',
+  nothing: '오늘 한 미션이 아직 없어서 초기화할 것이 없어요.',
   'no-mission': '부모님이 방금 지운 미션이에요.',
   'no-reward': '부모님이 방금 지운 선물이에요.',
   title: '이름을 적어 주세요.',

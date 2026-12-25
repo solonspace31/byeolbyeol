@@ -86,6 +86,21 @@ try {
   await mom.tap('미션 추가'); await mom.tap('화분에 물 주기'); await mom.shot('8-mission-edit'); await mom.wide('mission-edit'); await mom.tap('저장하기');
   await kid.see('화분에 물 주기');
 
+  // 부모: 오늘 미션 초기화 (별은 그대로, 아이 폰에는 버튼이 없다)
+  await kid.page.locator('.row', { hasText: '빨래' }).getByRole('button').click(); await kid.see('확인을 기다리는 미션이 1개');
+  await mom.page.locator('.tabs button', { hasText: '확인' }).filter({ hasText: '1' }).waitFor();
+  await mom.tap('오늘 미션 초기화'); await mom.see('확인을 기다리는 미션 1개도 사라지니'); await mom.shot('8a-reset'); await mom.wide('reset');
+  await mom.tap('초기화하기');
+  await kid.page.locator('.row.done, .row.pending').first().waitFor({ state: 'detached' });
+  assert.equal(await kid.page.locator('.rows .row').getByRole('button', { name: '다 했어요!' }).count(), 7);
+  assert.match(await kid.page.locator('.hud .stars').innerText(), /5/);
+  assert.equal(await kid.page.getByText('초기화').count(), 0); await kid.shot('7b-reset');
+  await mom.page.locator('.sheet').waitFor({ state: 'detached' }); await mom.tap('오늘 미션 초기화'); await mom.see('초기화할 것이 없어요');
+  // 초기화한 미션을 다시 하면 별도 축하도 다시 나온다
+  await kid.page.locator('.row', { hasText: '식탁 닦기' }).getByRole('button').click();
+  await mom.page.locator('.tabs button', { hasText: '확인' }).click(); await mom.page.locator('.card', { hasText: '식탁 닦기' }).getByRole('button', { name: '도장 찍기' }).click();
+  await kid.see('별 2개를 받았어!'); await kid.tap('신난다!');
+
   // 부모: 있던 미션과 선물을 첫 화면에서 바로 고치면 아이 폰도 바뀐다
   await mom.page.locator('.tabs button', { hasText: '확인' }).click(); await mom.shot('4b-quick');
   await mom.tap('미션 고치기'); await mom.page.locator('.tap', { hasText: '이불 정리하기' }).click();
