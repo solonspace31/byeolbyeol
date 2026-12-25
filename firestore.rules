@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth.uid; }
+    function famPath(fid) { return /databases/$(db)/documents/families/$(fid); }
+    function roleIn(data) { return request.auth != null && me() in data.members ? data.members[me()] : ''; }
+    function role(fid) { return exists(famPath(fid)) ? roleIn(get(famPath(fid)).data) : ''; }
+    function isMember(fid) { return role(fid) in ['parent', 'child']; }
+    function isParent(fid) { return role(fid) == 'parent'; }
+    function isChild(fid) { return role(fid) == 'child'; }
+    function str(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function num(v, lo, hi) { return v is int && v >= lo && v <= hi; }
+    function starChange(fid) { return getAfter(famPath(fid)).data.stars - get(famPath(fid)).data.stars; }
+
+    // 6자리 연결 번호: 10분 동안, 한 번만
+    match /codes/{code} {
+      function fresh() {
+        return code.matches('^[0-9]{6}$')
+          && request.resource.data.keys().hasOnly(['fid', 'role', 'expiresAt'])
+          && isParent(request.resource.data.fid)
+          && request.resource.data.role in ['parent', 'child']
+          && request.resource.data.expiresAt > request.time
+          && request.resource.data.expiresAt <= request.time + duration.value(15, 'm');
+      }
+      allow get: if request.auth != null && (resource == null || resource.data.expiresAt > request.time);
+      allow list: if false;
+      allow create: if request.auth != null && fresh();
+      allow update: if request.auth != null && resource.data.expiresAt < request.time && fresh();
+      allow delete: if isParent(resource.data.fid) || getAfter(famPath(resource.data.fid)).data.lastJoin == code;
+    }
+
+    match /families/{fid} {
+      function before() { return resource.data; }
+      function after() { return request.resource.data; }
+      function changed() { return after().diff(before()).affectedKeys(); }
+      function membersDiff() { return after().members.diff(before().members); }
+      function sane() {
+        return after().stars is int && after().stars >= 0
+          && after().total is int && after().total >= 0
+          && after().owned is list && after().owned.size() <= 60
+          && (after().buddy == null || (str(after().buddy.name, 8) && str(after().buddy.kind, 20)));
+      }
+      function joinCode() { return get(/databases/$(db)/documents/codes/$(after().lastJoin)).data; }
+      function joins() {
+        return roleIn(before()) == ''
+          && changed().hasOnly(['members', 'lastJoin'])
+          && membersDiff().affectedKeys().hasOnly([me()])
+          && membersDiff().addedKeys().hasOnly([me()])
+          && after().members.size() <= 8
+          && joinCode().fid == fid
+          && joinCode().role == after().members[me()]
+          && joinCode().expiresAt > request.time
+          && !existsAfter(/databases/$(db)/documents/codes/$(after().lastJoin));
+      }
+      function parentEdits() {
+        return roleIn(before()) == 'parent'
+          && changed().hasOnly(['stars', 'total', 'members', 'buddy'])
+          && membersDiff().affectedKeys() == membersDiff().removedKeys()
+          && me() in after().members;
+      }
+      function childEdits() {
+        return roleIn(before()) == 'child'
+          && changed().hasOnly(['stars', 'buddy', 'owned', 'equipped'])
+          && after().stars <= before().stars
+          && after().owned.hasAll(before().owned);
+      }
+      allow get: if roleIn(resource.data) != '';
+      allow list: if false;
+      allow create: if request.auth != null && sane()
+        && after().keys().hasOnly(['members', 'stars', 'total', 'owned', 'equipped', 'buddy', 'lastJoin', 'createdAt'])
+        && after().members == {me(): 'parent'}
+        && after().stars == 0 && after().total == 0;
+      allow update: if request.auth != null && sane() && (joins() || parentEdits() || childEdits());
+      allow delete: if roleIn(resource.data) == 'parent';
+
+      match /missions/{id} {
+        allow read: if isMember(fid);
+        allow create, update: if isParent(fid)
+          && str(request.resource.data.title, 24) && str(request.resource.data.icon, 20)
+          && num(request.resource.data.stars, 1, 10)
+          && request.resource.data.repeat in ['daily', 'once'];
+        allow delete: if isParent(fid);
+      }
+
+      match /rewards/{id} {
+        allow read: if isMember(fid);
+        allow create, update: if isParent(fid)
+          && str(request.resource.data.title, 24) && str(request.resource.data.icon, 20)
+          && num(request.resource.data.cost, 1, 500);
+        allow delete: if isParent(fid);
+      }
+
+      match /claims/{id} {
+        function c() { return request.resource.data; }
+        function mission() { return get(/databases/$(db)/documents/families/$(fid)/missions/$(c().missionId)).data; }
+        function only(keys) { return c().diff(resource.data).affectedKeys().hasOnly(keys); }
+        allow read: if isMember(fid);
+        allow create: if isChild(fid)
+          && c().status == 'pending'
+          && c().stars == mission().stars
+          && c().title == mission().title
+          && (id == c().missionId + '_once' || id == c().missionId + '_' + c().day);
+        allow update: if only(['status', 'at']) && (
+          (isChild(fid) && resource.data.status == 'returned' && c().status == 'pending')
+          || (isParent(fid) && resource.data.status == 'pending' && c().status == 'returned')
+          || (isParent(fid) && resource.data.status == 'pending' && c().status == 'approved')
+        );
+        allow delete: if isParent(fid);
+      }
+
+      match /orders/{id} {
+        function o() { return request.resource.data; }
+        function reward() { return get(/databases/$(db)/documents/families/$(fid)/rewards/$(o().rewardId)).data; }
+        allow read: if isMember(fid);
+        allow create: if isChild(fid)
+          && o().status == 'requested'
+          && o().cost == reward().cost
+          && o().title == reward().title
+          && starChange(fid) == -o().cost;
+        allow update: if isParent(fid)
+          && resource.data.status == 'requested' && o().status in ['given', 'refunded']
+          && o().diff(resource.data).affectedKeys().hasOnly(['status', 'at']);
+        allow delete: if isParent(fid);
+      }
+    }
+  }
+}

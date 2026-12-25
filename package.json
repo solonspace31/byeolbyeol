@@ -1,0 +1,31 @@
+{
+  "name": "byeolbyeol",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "node --test tests/core.test.js",
+    "test:rules": "node --test --test-concurrency=1 tests/rules.test.js",
+    "build": "node build.mjs",
+    "build:demo": "node build.mjs --demo",
+    "build:test": "node build.mjs --emulator",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": "true",
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@fontsource/gowun-dodum": "^5.3.1",
+    "@fontsource/jua": "^5.3.1",
+    "esbuild": "^0.28.2"
+  }
+}

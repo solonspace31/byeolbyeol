@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "별별 심부름",
+  "short_name": "별별 심부름",
+  "description": "집안일을 도우면 별이 쌓이고 캐릭터가 자라요.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFD45C",
+  "theme_color": "#FFD45C",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
