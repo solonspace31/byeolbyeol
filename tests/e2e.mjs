@@ -86,6 +86,16 @@ try {
   await mom.tap('미션 추가'); await mom.tap('화분에 물 주기'); await mom.shot('8-mission-edit'); await mom.wide('mission-edit'); await mom.tap('저장하기');
   await kid.see('화분에 물 주기');
 
+  // 부모: 있던 미션과 선물을 첫 화면에서 바로 고치면 아이 폰도 바뀐다
+  await mom.page.locator('.tabs button', { hasText: '확인' }).click(); await mom.shot('4b-quick');
+  await mom.tap('미션 고치기'); await mom.page.locator('.tap', { hasText: '이불 정리하기' }).click();
+  await mom.page.locator('#ed-title').fill('이불과 베개 정리하기'); await mom.tap('늘리기'); await mom.tap('저장하기');
+  await kid.page.locator('.row', { hasText: '이불과 베개 정리하기' }).filter({ hasText: '별 2개' }).waitFor(); await mom.shot('8b-missions');
+  await mom.page.locator('.tabs button', { hasText: '확인' }).click();
+  await mom.tap('선물 고치기'); await mom.page.locator('.tap', { hasText: '게임 30분' }).click();
+  await mom.page.locator('#ed-title').fill('놀이터 가기'); await mom.tap('줄이기'); await mom.tap('저장하기'); await mom.see('놀이터 가기'); await mom.shot('8c-gifts');
+  await kid.page.locator('.tabs button', { hasText: '선물' }).click(); await kid.page.locator('.row', { hasText: '놀이터 가기' }).filter({ hasText: '10' }).waitFor();
+
   // 아이: 꾸미기, 선물
   await kid.page.locator('.tabs button', { hasText: '꾸미기' }).click(); await kid.shot('8-dress'); await kid.wide('dress');
   await kid.page.locator('.closet li', { hasText: '빨간 리본' }).getByRole('button').click(); await kid.shot('9-buy');

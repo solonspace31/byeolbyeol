@@ -51,6 +51,7 @@ function Check({ v, act, pending, wants, hasChild, go, setAsk }) {
         {f.buddy && <Buddy kind={f.buddy.kind} stage={lv.stage} hat={f.equipped.hat} wear={f.equipped.wear} happy={!pending.length} label={f.buddy.name} />}
       </header>
       <section class="pad">
+        <div class="two quick"><button class="quiet" onClick={() => go('missions')}><Glyph name="pencil" size={20} />미션 고치기</button><button class="quiet" onClick={() => go('gifts')}><Glyph name="pencil" size={20} />선물 고치기</button></div>
         {!hasChild && <div class="empty call"><p>먼저 아이 폰을 연결해 주세요. 숫자 여섯 개만 넣으면 돼요.</p><button class="main" onClick={() => go('link')}>아이 폰 연결하기</button></div>}
         {hasChild && !cards.length && <p class="empty">기다리는 미션이 없어요. 아이가 "다 했어요!"를 누르면 여기에 나타나요.</p>}
         <ul class="cards">{cards.map((c) => { const done = ghosts.some((g) => g.id === c.id); return (
@@ -99,8 +100,9 @@ function Missions({ v, act }) {
     <div class="scroll">
       <header class="top"><h1>미션</h1><button class="main" onClick={() => setEdit({})}><Glyph name="plus" size={20} />미션 추가</button></header>
       <section class="pad">
+        {live.length > 0 && <p class="hint">미션을 누르면 이름, 별 개수, 그림을 바꾸거나 지울 수 있어요.</p>}
         {!live.length && <p class="empty">미션이 없어요. "미션 추가"를 눌러 첫 미션을 만들어 주세요.</p>}
-        <ul class="rows">{live.map((m) => <li key={m.id}><button class="row tap" onClick={() => setEdit(m)}><Icon name={m.icon} /><span class="grow"><strong>{m.title}</strong><small><Stars n={m.stars} />{m.repeat === 'daily' ? '매일' : '한 번만'}</small></span><span class="edit">고치기</span></button></li>)}</ul>
+        <ul class="rows">{live.map((m) => <li key={m.id}><button class="row tap" onClick={() => setEdit(m)}><Icon name={m.icon} /><span class="grow"><strong>{m.title}</strong><small><Stars n={m.stars} />{m.repeat === 'daily' ? '매일' : '한 번만'}</small></span><span class="edit"><Glyph name="pencil" size={18} />고치기</span></button></li>)}</ul>
         {over.length > 0 && <><h2>끝난 미션</h2><ul class="rows">{over.map((m) => <li key={m.id} class="row slim"><Icon name={m.icon} size={44} /><div class="grow"><strong>{m.title}</strong></div><button class="quiet" onClick={() => act('saveMission', m)}>다시 하기</button></li>)}</ul></>}
       </section>
       {edit && <Editor kind="missions" item={edit} ideas={MISSION_IDEAS} icons={MISSION_ICONS} onClose={() => setEdit(null)} onSave={(d) => { setEdit(null); act('saveMission', d); }} onDelete={() => { setEdit(null); act('removeMission', edit.id); }} />}
@@ -114,9 +116,9 @@ function GiftEdit({ v, act }) {
     <div class="scroll">
       <header class="top"><h1>선물</h1><button class="main" onClick={() => setEdit({})}><Glyph name="plus" size={20} />선물 추가</button></header>
       <section class="pad">
-        <p class="hint">꼭 지킬 수 있는 선물로 정해 주세요. 돈이 들지 않는 선물도 아이는 좋아해요.</p>
+        <p class="hint">선물을 누르면 이름, 필요한 별, 그림을 바꾸거나 지울 수 있어요. 꼭 지킬 수 있는 선물로 정해 주세요.</p>
         {!v.rewards.length && <p class="empty">선물이 없어요. "선물 추가"를 눌러 첫 선물을 정해 주세요.</p>}
-        <ul class="rows">{v.rewards.map((r) => <li key={r.id}><button class="row tap" onClick={() => setEdit(r)}><Icon name={r.icon} /><span class="grow"><strong>{r.title}</strong><small><Stars n={r.cost} /></small></span><span class="edit">고치기</span></button></li>)}</ul>
+        <ul class="rows">{v.rewards.map((r) => <li key={r.id}><button class="row tap" onClick={() => setEdit(r)}><Icon name={r.icon} /><span class="grow"><strong>{r.title}</strong><small><Stars n={r.cost} /></small></span><span class="edit"><Glyph name="pencil" size={18} />고치기</span></button></li>)}</ul>
       </section>
       {edit && <Editor kind="rewards" item={edit} ideas={REWARD_IDEAS} icons={REWARD_ICONS} onClose={() => setEdit(null)} onSave={(d) => { setEdit(null); act('saveReward', d); }} onDelete={() => { setEdit(null); act('removeReward', edit.id); }} />}
     </div>
