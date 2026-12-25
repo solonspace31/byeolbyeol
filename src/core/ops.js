@@ -92,6 +92,12 @@ export function resetMissions(s, date = new Date()) {
   return list.map((c) => ({ op: 'delete', at: `claims/${c.id}` }));
 }
 
+// 아직 쓰지 않은 별만 0으로. 레벨은 지금까지 받은 별(total)로 정하므로 그대로다.
+export function resetStars(s) {
+  need(s.family.stars > 0, 'no-stars');
+  return [{ op: 'update', at: 'family', data: { stars: 0 } }];
+}
+
 const nextOrder = (list) => list.reduce((n, x) => Math.max(n, x.order + 1), 0);
 
 export function saveMission(s, m) {

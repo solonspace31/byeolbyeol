@@ -179,3 +179,14 @@ test('초기화는 부모만 할 수 있고, 아이는 다시 낼 수 있다', a
   await kid.store.run('submitClaim', m.id);
   await mom.until((v) => v.claims[0]?.status === 'pending');
 });
+
+test('별 초기화는 부모가 하고, 아이 폰에는 0으로 보인다', async () => {
+  const { mom, kid } = await family();
+  const m = kid.view.missions[0];
+  await kid.store.run('submitClaim', m.id);
+  await mom.until((v) => v.claims.length === 1);
+  await mom.store.run('approve', mom.view.claims[0].id);
+  await mom.until((v) => v.family.stars === m.stars);
+  await mom.store.run('resetStars');
+  await kid.until((v) => v.family.stars === 0 && v.family.total === m.stars, 'stars reset');
+});

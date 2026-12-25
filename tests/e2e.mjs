@@ -124,6 +124,17 @@ try {
   await kid.ctx.setOffline(false);
   await mom.page.locator('.tabs button', { hasText: '확인' }).click(); await mom.see('신발 가지런히 놓기');
 
+  // 부모: 별 0으로 초기화 (레벨과 꾸미기는 그대로, 아이 폰에는 버튼이 없다)
+  const level = await kid.page.locator('.hud').innerText(); assert.match(await kid.page.locator('.hud .stars').innerText(), /[1-9]/);
+  await mom.page.locator('.tabs button', { hasText: '미션' }).click(); await mom.tap('별 0으로 초기화'); await mom.see('모두 사라지고 되돌릴 수 없어요'); await mom.shot('8d-stars'); await mom.wide('stars');
+  await mom.tap('아니요'); await mom.page.locator('.sheet').waitFor({ state: 'detached' });
+  assert.equal(await kid.page.locator('.hud').innerText(), level);
+  await mom.tap('별 0으로 초기화'); await mom.tap('별 0으로 만들기'); await mom.page.locator('.sheet').waitFor({ state: 'detached' });
+  await kid.page.locator('.hud .stars').filter({ hasText: '0', hasNotText: /[1-9]/ }).waitFor();
+  assert.match(await kid.page.locator('.hud').innerText(), /레벨 2/); assert.equal(await kid.page.getByText('초기화').count(), 0); await kid.shot('10b-zero');
+  await kid.page.locator('.tabs button', { hasText: '꾸미기' }).click(); await kid.see('벗기');
+  await mom.tap('별 0으로 초기화'); await mom.see('모은 별이 없어서'); await mom.shot('8e-none');
+
   // 연결 끊기 → 아이 폰은 시작 화면
   await mom.page.locator('.tabs button', { hasText: '연결' }).click(); await mom.shot('9-link'); await mom.wide('link');
   await mom.tap('연결 끊기'); await mom.page.locator('.sheet').getByRole('button', { name: '연결 끊기' }).click();

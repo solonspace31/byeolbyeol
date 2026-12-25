@@ -155,3 +155,17 @@ test('초기화: 오늘 미션은 처음으로, 별과 어제 기록은 그대�
   s = applyWrites(s, ops.submitClaim(s, m.id, D2), D2);
   assert.equal(ops.missionState(s, m, D2), 'pending');
 });
+
+test('별 초기화: 모은 별만 0이 되고 레벨, 꾸미기, 미션 기록은 그대로', () => {
+  let s = fresh(); const m = daily(s);
+  assert.throws(() => run(s, 'resetStars'), /no-stars/);
+  s = run(s, 'submitClaim', m.id, D1);
+  s = run(s, 'approve', s.claims[0].id);
+  s = { ...s, family: { ...s.family, owned: ['ribbon'] } };
+  const before = s;
+  s = run(s, 'resetStars');
+  assert.equal(s.family.stars, 0);
+  assert.equal(s.family.total, before.family.total);
+  assert.deepEqual(s.family.owned, ['ribbon']);
+  assert.deepEqual(s.claims, before.claims);
+});

@@ -105,12 +105,20 @@ function Missions({ v, act, setAsk, tell }) {
       yes: '초기화하기', danger: true, onYes: async () => { await act('resetMissions'); },
     });
   };
+  const resetStars = () => {
+    if (!v.family.stars) { tell(say({ code: 'no-stars' })); return; }
+    setAsk({
+      title: '별을 0으로 초기화할까요?',
+      body: `아이가 모은 별 ${v.family.stars}개가 모두 사라지고 되돌릴 수 없어요. 레벨, 꾸미기, 오늘 한 미션은 그대로 남아요.`,
+      yes: '별 0으로 만들기', danger: true, onYes: async () => { await act('resetStars'); },
+    });
+  };
   const live = v.missions.filter((m) => !m.finished), over = v.missions.filter((m) => m.finished);
   return (
     <div class="scroll">
       <header class="top"><h1>미션</h1><button class="main" onClick={() => setEdit({})}><Glyph name="plus" size={20} />미션 추가</button></header>
       <section class="pad">
-        {live.length > 0 && <button class="quiet big reset" onClick={reset}><Glyph name="reset" size={22} />오늘 미션 초기화</button>}
+        <div class="two resets"><button class="quiet" onClick={reset}><Glyph name="reset" size={20} />오늘 미션 초기화</button><button class="quiet" onClick={resetStars}><Glyph name="reset" size={20} />별 0으로 초기화</button></div>
         {live.length > 0 && <p class="hint">미션을 누르면 이름, 별 개수, 그림을 바꾸거나 지울 수 있어요.</p>}
         {!live.length && <p class="empty">미션이 없어요. "미션 추가"를 눌러 첫 미션을 만들어 주세요.</p>}
         <ul class="rows">{live.map((m) => <li key={m.id}><button class="row tap" onClick={() => setEdit(m)}><Icon name={m.icon} /><span class="grow"><strong>{m.title}</strong><small><Stars n={m.stars} />{m.repeat === 'daily' ? '매일' : '한 번만'}</small></span><span class="edit"><Glyph name="pencil" size={18} />고치기</span></button></li>)}</ul>
