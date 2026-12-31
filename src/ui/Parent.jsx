@@ -14,7 +14,7 @@ export function Parent({ store, v, install, share }) {
   const [tab, setTab] = useState('check');
   const [ask, setAsk] = useState(null);
   const [toast, tell] = useToast();
-  const act = async (name, ...args) => { try { await store.run(name, ...args); } catch (e) { tell(say(e)); } };
+  const act = async (name, ...args) => { try { await store.run(name, ...args); return true; } catch (e) { tell(say(e)); return false; } };
   const pending = v.claims.filter((c) => c.status === 'pending');
   const wants = v.orders.filter((o) => o.status === 'requested');
   const hasChild = Object.values(v.family.members).includes('child');
@@ -94,8 +94,25 @@ function Editor({ kind, item, ideas, icons, onSave, onDelete, onClose }) {
   );
 }
 
+function CutStars({ stars, onCut, onClose }) {
+  const [want, setWant] = useState(1);
+  const n = Math.min(want, stars); // 창을 연 사이에 아이가 별을 썼을 수 있다
+  const bump = (k) => setWant(Math.min(stars, Math.max(1, n + k)));
+  return (
+    <Sheet title="별을 몇 개 줄일까요?" onClose={onClose}>
+      <p class="ask-body">지금 모은 별은 {stars}개예요. 줄인 별은 되돌릴 수 없어요. 레벨과 꾸미기는 그대로 남아요.</p>
+      {stars >= 5 && <div class="chips">{[1, 5, 10, 20, 50].filter((x) => x <= stars).map((x) => <button type="button" key={x} onClick={() => setWant(x)}>{x}개</button>)}</div>}
+      <div class="line"><span class="label">줄일 별</span><div class="stepper"><button type="button" disabled={n <= 1} onClick={() => bump(-1)} aria-label="하나 적게">−</button><output><Star size={22} />{n}</output><button type="button" disabled={n >= stars} onClick={() => bump(1)} aria-label="하나 많게">+</button></div></div>
+      <p class="after" aria-live="polite">줄이면 {stars - n}개가 남아요.</p>
+      <div class="two"><button class="quiet" onClick={onClose}>아니요</button><button class="main danger" disabled={!stars} onClick={() => onCut(n)}>{n}개 줄이기</button></div>
+    </Sheet>
+  );
+}
+
 function Missions({ v, act, setAsk, tell }) {
   const [edit, setEdit] = useState(null);
+  const [cut, setCut] = useState(false);
+  const cutStars = async (n) => { setCut(false); const left = v.family.stars - n; if (await act('cutStars', n)) tell(`별 ${n}개를 줄였어요. 이제 ${left}개예요.`); };
   const reset = () => {
     const today = todayClaims(v), waiting = today.filter((c) => c.status === 'pending').length;
     if (!today.length) { tell(say({ code: 'nothing' })); return; }
@@ -118,12 +135,13 @@ function Missions({ v, act, setAsk, tell }) {
     <div class="scroll">
       <header class="top"><h1>미션</h1><button class="main" onClick={() => setEdit({})}><Glyph name="plus" size={20} />미션 추가</button></header>
       <section class="pad">
-        <div class="two resets"><button class="quiet" onClick={reset}><Glyph name="reset" size={20} />오늘 미션 초기화</button><button class="quiet" onClick={resetStars}><Glyph name="reset" size={20} />별 0으로 초기화</button></div>
+        <div class="two resets"><button class="quiet" onClick={reset}><Glyph name="reset" size={20} />오늘 미션 초기화</button><button class="quiet" onClick={resetStars}><Glyph name="reset" size={20} />별 0으로 초기화</button><button class="quiet all" onClick={() => (v.family.stars ? setCut(true) : tell(say({ code: 'no-stars' })))}><Star size={20} />별 줄이기 (지금 {v.family.stars}개)</button></div>
         {live.length > 0 && <p class="hint">미션을 누르면 이름, 별 개수, 그림을 바꾸거나 지울 수 있어요.</p>}
         {!live.length && <p class="empty">미션이 없어요. "미션 추가"를 눌러 첫 미션을 만들어 주세요.</p>}
         <ul class="rows">{live.map((m) => <li key={m.id}><button class="row tap" onClick={() => setEdit(m)}><Icon name={m.icon} /><span class="grow"><strong>{m.title}</strong><small><Stars n={m.stars} />{m.repeat === 'daily' ? '매일' : '한 번만'}</small></span><span class="edit"><Glyph name="pencil" size={18} />고치기</span></button></li>)}</ul>
         {over.length > 0 && <><h2>끝난 미션</h2><ul class="rows">{over.map((m) => <li key={m.id} class="row slim"><Icon name={m.icon} size={44} /><div class="grow"><strong>{m.title}</strong></div><button class="quiet" onClick={() => act('saveMission', m)}>다시 하기</button></li>)}</ul></>}
       </section>
+      {cut && <CutStars stars={v.family.stars} onCut={cutStars} onClose={() => setCut(false)} />}
       {edit && <Editor kind="missions" item={edit} ideas={MISSION_IDEAS} icons={MISSION_ICONS} onClose={() => setEdit(null)} onSave={(d) => { setEdit(null); act('saveMission', d); }} onDelete={() => { setEdit(null); act('removeMission', edit.id); }} />}
     </div>
   );

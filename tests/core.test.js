@@ -169,3 +169,14 @@ test('별 초기화: 모은 별만 0이 되고 레벨, 꾸미기, 미션 기록�
   assert.deepEqual(s.family.owned, ['ribbon']);
   assert.deepEqual(s.claims, before.claims);
 });
+
+test('별 줄이기: 고른 만큼만 줄고, 가진 것보다 많이 줄이거나 늘릴 수 없다', () => {
+  let s = fresh();
+  s = { ...s, family: { ...s.family, stars: 7, total: 9 } };
+  for (const n of [0, -3, 1.5, NaN, undefined]) assert.throws(() => ops.cutStars(s, n), /count/);
+  assert.throws(() => ops.cutStars(s, 8), /not-enough/);
+  s = run(s, 'cutStars', 3);
+  assert.equal(s.family.stars, 4); assert.equal(s.family.total, 9);
+  s = run(s, 'cutStars', 4);
+  assert.equal(s.family.stars, 0);
+});

@@ -98,6 +98,12 @@ export function resetStars(s) {
   return [{ op: 'update', at: 'family', data: { stars: 0 } }];
 }
 
+export function cutStars(s, n) {
+  need(Number.isInteger(n) && n >= 1, 'count');
+  need(n <= s.family.stars, 'not-enough');
+  return [{ op: 'update', at: 'family', data: { stars: inc(-n) } }];
+}
+
 const nextOrder = (list) => list.reduce((n, x) => Math.max(n, x.order + 1), 0);
 
 export function saveMission(s, m) {
