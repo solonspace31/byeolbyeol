@@ -121,7 +121,7 @@ function Hat({ id, top }) {
     case 'cap': return (
       <g transform={`translate(120 ${top + 8})`}>
         <path d="M-60 16 C-60 -55 60 -55 60 16 Q0 -8 -60 16Z" fill="#2F7FD1" /><path d="M22 -34 C46 -27 59 -8 60 16 Q46 8 30 4 C32 -10 30 -24 22 -34Z" fill="#2466AE" />
-        <path d="M-20 -34 C-28 -22 -31 -8 -31 4 M20 -34 C28 -22 31 -8 31 4" fill="none" stroke="#1F5A9B" stroke-width="2.5" opacity=".6" /><circle cy="-38" r="5.5" fill="#FFD45C" />
+        <path d="M-20 -34 C-28 -22 -31 -8 -31 4 M20 -34 C28 -22 31 -8 31 4" fill="none" stroke="#1F5A9B" stroke-width="2.5" opacity=".6" /><circle cy="-38" r="5.5" fill="#1F5A9B" />
         <path d="M-60 14 Q0 -12 60 14 Q58 36 0 27 Q-58 36 -60 14Z" fill="#FFC533" /><path d="M-60 14 Q0 -12 60 14 L59 19 Q0 -4 -59 19Z" fill="#E09A12" />
         <g transform="translate(0 -17) scale(.75)">{starMark(2)}</g>
       </g>);
@@ -176,7 +176,10 @@ function FaceItem({ id, kind, y }) {
 }
 
 // 옷마다 그리는 자리: 몸 위, 팔 앞, 턱 밑. 망토와 날개는 등 뒤에도 그린다
-const PLACE = { apron: 'body', overalls: 'body', tube: 'front', wings: 'back' };
+const PLACE = { apron: 'body', overalls: 'body', soccer: 'body', baseball: 'body', tube: 'front', wings: 'back' };
+// 유니폼 소매: 팔 위쪽 절반을 덮는다
+const SLEEVE = { soccer: ['#E8453A', '#C5342B', '#fff'], baseball: ['#F7FAFF', '#DCE5F3', '#2F6FC4'] };
+const Sleeve = ({ x, y, fill, cuff }) => <g><path d={`M${x - 13} ${y + 2} V${y - 2} A13 21 0 0 1 ${x + 13} ${y - 2} V${y + 2}Z`} fill={fill} /><path d={`M${x - 11.5} ${y + 1} H${x + 11.5}`} stroke={cuff} stroke-width="4.500" stroke-linecap="round" /></g>;
 
 function Wear({ id, neck, by, s, torso }) {
   switch (id) {
@@ -186,6 +189,29 @@ function Wear({ id, neck, by, s, torso }) {
       <g><g clip-path={`url(#${torso})`}><path d={`M60 ${w} Q120 ${w + 12} 180 ${w} V270 H60Z`} fill="#4A78C4" /><path d={`M150 ${w} Q168 ${w + 2} 180 ${w} V270 H138Z`} fill="#3A62A8" opacity=".6" /></g>
         <path d={`M92 ${neck} L99 ${b + 4} M148 ${neck} L141 ${b + 4}`} stroke="#3A62A8" stroke-width="8" stroke-linecap="round" /><path d={`M95 ${b} h50 l4 ${w - b + 8} h-58Z`} fill="#4A78C4" stroke="#4A78C4" stroke-width="4" stroke-linejoin="round" />
         <path d={`M106 ${b + 8} h28 v7 q0 9 -9 9 h-10 q-9 0 -9 -9Z`} fill="#6E98DC" /><circle cx="99" cy={b + 3} r="4.2" fill="#FFC533" /><circle cx="141" cy={b + 3} r="4.2" fill="#FFC533" /></g>); }
+    case 'soccer': case 'baseball': {
+      const ball = id === 'baseball', w = by + s.ry * 0.52, room = w - neck - 8, k = Math.min(1.3, room / 29), mid = w - room * 0.4, dip = neck + Math.min(26, 12 + room * 0.3), bx = 120 - s.rx - 13;
+      return (
+        <g>
+          <g clip-path={`url(#${torso})`}>
+            <rect x="60" y={neck - 10} width="120" height={w - neck + 10} fill={ball ? '#F7FAFF' : '#E8453A'} />
+            <rect x="60" y={w} width="120" height="70" fill={ball ? '#E4EBF6' : '#2B3A78'} />
+            {ball && <path d={[-45, -36, -27, -18, -9, 9, 18, 27, 36, 45].map((d) => `M${120 + d} ${neck - 10} V270`).join(' ')} stroke="#8FB0E4" stroke-width="1.8" />}
+            {!ball && <path d={`M${120 - s.rx + 7} ${neck - 10} V270 M${120 + s.rx - 7} ${neck - 10} V270`} stroke="#fff" stroke-width="5" />}
+            <path d={`M${120 + s.rx * 0.55} ${neck - 10} q12 ${s.ry} -6 ${s.ry * 2} h70 V${neck - 10}Z`} fill="#1D2A5C" opacity=".13" />
+            <path d={`M120 ${w + 6} V270`} stroke={ball ? '#B9C8E0' : '#1D2A5C'} stroke-width="3" />
+            {ball && <g><path d={`M120 ${neck} V${w}`} stroke="#2F6FC4" stroke-width="3" /><rect x="60" y={w - 3} width="120" height="7" fill="#23305E" /><rect x="114" y={w - 4} width="12" height="9" rx="2.5" fill="#FFC533" /></g>}
+          </g>
+          <path d={`M94 ${neck - 2} Q120 ${dip} 146 ${neck - 2}`} fill="none" stroke={ball ? '#2F6FC4' : '#fff'} stroke-width={room < 20 ? 4 : 6} />
+          {ball
+            ? <g transform={`translate(${120 + s.rx * 0.42} ${mid}) scale(${k * 0.62})`}>{starMark(0)}</g>
+            : <path transform={`translate(120 ${mid}) scale(${k})`} d="M-6.500 -8 H6 L-1.500 8.500" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />}
+          <circle cx={bx} cy="249" r="12" fill="#fff" stroke={ball ? '#D5DDEA' : '#23254A'} stroke-width="2" />
+          {ball
+            ? <path d={`M${bx - 8} 241 q6 8 0 16 M${bx + 8} 241 q-6 8 0 16`} fill="none" stroke="#E8453A" stroke-width="2.2" stroke-linecap="round" />
+            : <g><path d={`M${bx} 244 l5 3.600 l-1.900 5.800 h-6.200 l-1.900 -5.800Z`} fill="#23254A" /><path d={`M${bx} 244 V238 M${bx + 5} 247.600 l6 -2 M${bx + 3.1} 253.400 l3.600 5 M${bx - 3.1} 253.400 l-3.600 5 M${bx - 5} 247.600 l-6 -2`} stroke="#23254A" stroke-width="2" /></g>}
+        </g>);
+    }
     case 'tube': { const r = s.rx + 14, a = by + s.ry * 0.3, front = `M${120 - r} ${a} A${r} 17 0 0 0 ${120 + r} ${a}`; return (
       <g fill="none" stroke-linecap="round"><path d={front} stroke="#D9443A" stroke-width="25" /><path d={front} stroke="#FF6B5E" stroke-width="21" /><path d={front} stroke="#fff" stroke-width="21" stroke-linecap="butt" stroke-dasharray="20 24" stroke-dashoffset="-14" /><path d={`M${120 - r + 2} ${a - 5} A${r} 17 0 0 0 ${120 - r * 0.3} ${a + 11}`} stroke="#fff" stroke-width="3.5" opacity=".55" /></g>); }
     case 'wings': { const a = by - s.ry * 0.25, x = 120 - s.rx; const wing = <g><path d={`M${x + 16} ${a + 4} C${x - 6} ${a - 42} ${x - 52} ${a - 48} ${x - 60} ${a - 26} C${x - 68} ${a - 8} ${x - 56} ${a + 4} ${x - 46} ${a + 6} C${x - 54} ${a + 18} ${x - 40} ${a + 28} ${x - 28} ${a + 24} C${x - 28} ${a + 38} ${x - 4} ${a + 38} ${x + 18} ${a + 24}Z`} fill="#fff" stroke="#BFD0E8" stroke-width="3.5" stroke-linejoin="round" /><path d={`M${x - 46} ${a + 6} Q${x - 28} ${a + 8} ${x - 14} ${a - 2} M${x - 28} ${a + 24} Q${x - 14} ${a + 22} ${x - 4} ${a + 12}`} fill="none" stroke="#BFD0E8" stroke-width="3.5" stroke-linecap="round" /></g>; return <g>{wing}<g transform="translate(240 0) scale(-1 1)">{wing}</g></g>; }
@@ -223,6 +249,7 @@ export function Buddy({ kind = 'rabbit', stage = 1, hat = '', wear = '', face = 
         <g class="bob">
           <Tail kind={kind} by={by} c={c} />
           {PLACE[wear] === 'back' && <Wear id={wear} neck={neck} by={by} s={s} />}
+          {wear === 'baseball' && <g transform={`translate(114 ${by + 4}) rotate(-64)`}><path d="M-3.500 0 L-4 -40 C-5 -60 -9 -68 -9 -90 Q-9 -101 0 -101 Q9 -101 9 -90 C9 -68 5 -60 4 -40 L3.500 0Z" fill="#D99A55" /><path d="M2 -40 C4 -60 6 -70 5 -96 Q9 -96 9 -90 C9 -68 5 -60 4 -40Z" fill="#B87A3A" /></g>}
           {wear === 'cape' && <path d={`M82 ${neck} C60 ${by} 50 ${by + s.ry - 8} 46 ${by + s.ry - 2} Q84 ${by + s.ry + 10} 120 ${by + s.ry - 2} Q156 ${by + s.ry + 10} 194 ${by + s.ry - 2} C190 ${by + s.ry - 8} 180 ${by} 158 ${neck}Z`} fill="#E8453A" />}
           <g fill={c.foot}><ellipse cx="98" cy="252" rx="19" ry="10" /><ellipse cx="142" cy="252" rx="19" ry="10" /></g>
           <ellipse cx="120" cy={by} rx={s.rx} ry={s.ry} fill={c.base} />
@@ -235,6 +262,10 @@ export function Buddy({ kind = 'rabbit', stage = 1, hat = '', wear = '', face = 
           <g fill={c.base} class="arms">
             <ellipse cx={120 - s.rx - 2} cy={arm} rx="12" ry="21" transform={`rotate(${happy ? 140 : 32} ${120 - s.rx + 4} ${arm - 12})`} />
             <ellipse cx={120 + s.rx + 2} cy={arm} rx="12" ry="21" fill={c.shade} transform={`rotate(${happy ? -140 : -32} ${120 + s.rx - 4} ${arm - 12})`} />
+            {SLEEVE[wear] && <g>
+              <g transform={`rotate(${happy ? 140 : 32} ${120 - s.rx + 4} ${arm - 12})`}><Sleeve x={120 - s.rx - 2} y={arm} fill={SLEEVE[wear][0]} cuff={SLEEVE[wear][2]} /></g>
+              <g transform={`rotate(${happy ? -140 : -32} ${120 + s.rx - 4} ${arm - 12})`}><Sleeve x={120 + s.rx + 2} y={arm} fill={SLEEVE[wear][1]} cuff={SLEEVE[wear][2]} /></g>
+            </g>}
           </g>
           {PLACE[wear] === 'front' && <Wear id={wear} neck={neck} by={by} s={s} />}
           <g class="head">

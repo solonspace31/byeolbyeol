@@ -114,7 +114,7 @@ try {
   // 아이: 꾸미기, 선물
   await kid.page.locator('.tabs button', { hasText: '꾸미기' }).click(); await kid.shot('8-dress'); await kid.wide('dress');
   // 모자, 옷, 얼굴 칸마다 그림이 모두 다르게 그려진다
-  for (const [name, n] of [['옷', 8], ['얼굴', 4], ['모자', 9]]) {
+  for (const [name, n] of [['옷', 10], ['얼굴', 4], ['모자', 9]]) {
     await kid.page.getByRole('tab', { name }).click(); await kid.page.locator('.closet li').nth(n - 1).waitFor();
     const drawn = await kid.page.locator('.closet .buddy').evaluateAll((l) => l.map((x) => x.innerHTML.replace(/b\d+[ht]/g, '')));
     assert.equal(drawn.length, n); assert.equal(new Set(drawn).size, n, name); await kid.wide(name); await kid.shot(`8-dress-${n}`);

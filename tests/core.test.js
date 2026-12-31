@@ -185,7 +185,8 @@ test('별 줄이기: 고른 만큼만 줄고, 가진 것보다 많이 줄이거�
 test('꾸미기: 모자, 옷, 얼굴마다 고를 것이 넉넉하고 번호가 겹치지 않는다', () => {
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
   const count = (slot) => ITEMS.filter((i) => i.slot === slot).length;
-  assert.deepEqual(['hat', 'wear', 'face'].map(count), [9, 8, 4]);
+  assert.deepEqual(['hat', 'wear', 'face'].map(count), [9, 10, 4]);
+  for (const label of ['축구 유니폼', '야구 유니폼']) assert.equal(ITEMS.find((i) => i.label === label)?.slot, 'wear', label);
   assert.ok(ITEMS.length <= 60);
   for (const i of ITEMS) assert.ok(i.label && Number.isInteger(i.cost) && i.cost > 0, i.id);
 });

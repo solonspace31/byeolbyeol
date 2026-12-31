@@ -59,6 +59,8 @@ export const ITEMS = [
   { id: 'apron', slot: 'wear', label: '앞치마', cost: 10 },
   { id: 'tube', slot: 'wear', label: '수영 튜브', cost: 12, put: '끼기' },
   { id: 'overalls', slot: 'wear', label: '멜빵바지', cost: 15 },
+  { id: 'soccer', slot: 'wear', label: '축구 유니폼', cost: 18 },
+  { id: 'baseball', slot: 'wear', label: '야구 유니폼', cost: 18 },
   { id: 'cape', slot: 'wear', label: '영웅 망토', cost: 20 },
   { id: 'wings', slot: 'wear', label: '천사 날개', cost: 25, put: '달기' },
   { id: 'glasses', slot: 'face', label: '동그란 안경', cost: 6 },
