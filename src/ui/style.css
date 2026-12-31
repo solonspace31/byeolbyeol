@@ -26,6 +26,7 @@ button:disabled { cursor: default; opacity: .55; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } .two button { padding-inline: 8px; min-height: 52px; }
 .quick { margin: 0 0 14px; }
 .resets { margin: 0; } .resets button { font-size: 16px; gap: 5px; } .resets .all { grid-column: 1 / -1; }
+.ask-body + .chips { margin: 10px 0 4px; }
 .after { text-align: right; color: var(--soft); font-size: 16px; }
 .stack { display: grid; gap: 14px; }
 
