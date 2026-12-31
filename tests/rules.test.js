@@ -140,6 +140,8 @@ test('선물: 별이 함께 줄어야만 신청되고, 별은 음수가 되지 �
   await kid.until((v) => v.family.stars === r.cost + 3);
   await kid.store.run('buyItem', 'ribbon');
   await kid.until((v) => v.family.owned.includes('ribbon') && v.family.equipped.hat === 'ribbon');
+  await kid.store.run('buyItem', 'glasses');
+  await mom.until((v) => v.family.equipped.face === 'glasses' && v.family.equipped.hat === 'ribbon', 'glasses');
 });
 
 test('남의 가족은 볼 수도 고칠 수도 없다', async () => {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { levelOf } from '../src/core/level.js';
 import { dayKey } from '../src/core/day.js';
 import * as ops from '../src/core/ops.js';
+import { ITEMS } from '../src/core/catalog.js';
 import { josa } from '../src/core/josa.js';
 import { applyWrites, emptyState } from '../src/core/apply.js';
 
@@ -179,4 +180,21 @@ test('별 줄이기: 고른 만큼만 줄고, 가진 것보다 많이 줄이거�
   assert.equal(s.family.stars, 4); assert.equal(s.family.total, 9);
   s = run(s, 'cutStars', 4);
   assert.equal(s.family.stars, 0);
+});
+
+test('꾸미기: 모자, 옷, 얼굴마다 고를 것이 넉넉하고 번호가 겹치지 않는다', () => {
+  assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
+  const count = (slot) => ITEMS.filter((i) => i.slot === slot).length;
+  assert.deepEqual(['hat', 'wear', 'face'].map(count), [9, 8, 4]);
+  assert.ok(ITEMS.length <= 60);
+  for (const i of ITEMS) assert.ok(i.label && Number.isInteger(i.cost) && i.cost > 0, i.id);
+});
+
+test('꾸미기: 얼굴 칸이 없던 가족도 안경을 사면 쓰고, 모자와 옷은 그대로다', () => {
+  let s = fresh();
+  s = { ...s, family: { ...s.family, stars: 30, owned: ['ribbon'], equipped: { hat: 'ribbon', wear: '' } } };
+  s = run(s, 'buyItem', 'glasses');
+  assert.deepEqual(s.family.equipped, { hat: 'ribbon', wear: '', face: 'glasses' });
+  s = run(s, 'equip', 'glasses');
+  assert.deepEqual(s.family.equipped, { hat: 'ribbon', wear: '', face: '' });
 });

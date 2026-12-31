@@ -31,7 +31,7 @@ export function Child({ store, v, prefs, share }) {
   const act = async (name, ...args) => { try { await store.run(name, ...args); } catch (e) { tell(say(e)); } };
   if (!f.buddy || picking) return <PickBuddy now={f.buddy} onBack={picking ? () => setPicking(false) : null} onDone={(b) => { setPicking(false); act('setBuddy', b); }} />;
 
-  const look = { kind: f.buddy.kind, stage: lv.stage, hat: f.equipped.hat, wear: f.equipped.wear, label: f.buddy.name };
+  const look = { kind: f.buddy.kind, stage: lv.stage, hat: f.equipped.hat, wear: f.equipped.wear, face: f.equipped.face, label: f.buddy.name };
   const ctx = { v, f, lv, look, act, setAsk, tell, share, change: () => setPicking(true) };
   return (
     <>
@@ -112,12 +112,12 @@ function Dress({ f, act, look, setAsk, change }) {
       <header class="top"><h1>꾸미기</h1><Stars n={f.stars} size={28} /></header>
       <div class="mirror"><Buddy {...look} tight /><button class="quiet" onClick={change}>캐릭터 바꾸기</button></div>
       <section class="pad">
-        <div class="seg" role="tablist">{[['hat', '모자'], ['wear', '옷']].map(([id, label]) => <button key={id} role="tab" aria-selected={slot === id} onClick={() => setSlot(id)}>{label}</button>)}</div>
+        <div class="seg" role="tablist">{[['hat', '모자'], ['wear', '옷'], ['face', '얼굴']].map(([id, label]) => <button key={id} role="tab" aria-selected={slot === id} onClick={() => setSlot(id)}>{label}</button>)}</div>
         <ul class="closet">{ITEMS.filter((i) => i.slot === slot).map((i) => {
           const own = f.owned.includes(i.id), on = f.equipped[slot] === i.id;
           return (
-            <li key={i.id} class={on ? 'on' : ''}><Buddy {...look} tight hat="" wear="" {...{ [slot]: i.id }} label={i.label} /><strong>{i.label}</strong>
-              {own ? <button class="quiet" onClick={() => act('equip', i.id)}>{on ? '벗기' : slot === 'hat' ? '쓰기' : '입기'}</button>
+            <li key={i.id} class={on ? 'on' : ''}><Buddy {...look} tight hat="" wear="" face="" {...{ [slot]: i.id }} label={i.label} /><strong>{i.label}</strong>
+              {own ? <button class="quiet" onClick={() => act('equip', i.id)}>{on ? '벗기' : i.put ?? (slot === 'wear' ? '입기' : '쓰기')}</button>
                 : <button class={f.stars >= i.cost ? 'main price' : 'quiet price'} disabled={f.stars < i.cost} onClick={() => setAsk({ title: `${i.label}, 살까?`, body: `별 ${i.cost}개를 써요.`, yes: '사기', no: '아직', art: <Buddy {...look} {...{ [slot]: i.id }} happy tight width="150" />, onYes: () => act('buyItem', i.id) })}><Star size={18} />{i.cost}<span class="sr">별로 사기</span></button>}
             </li>);
         })}</ul>

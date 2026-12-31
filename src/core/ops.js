@@ -42,7 +42,7 @@ const cleanReward = (r, order) => ({
 
 export function newFamily(uid) {
   return [
-    { op: 'set', at: 'family', data: { members: { [uid]: 'parent' }, stars: 0, total: 0, owned: [], equipped: { hat: '', wear: '' }, buddy: null, lastJoin: '', createdAt: now() } },
+    { op: 'set', at: 'family', data: { members: { [uid]: 'parent' }, stars: 0, total: 0, owned: [], equipped: { hat: '', wear: '', face: '' }, buddy: null, lastJoin: '', createdAt: now() } },
     ...MISSIONS.map((m, i) => ({ op: 'set', at: `missions/${newId()}`, data: cleanMission(m, i) })),
     ...REWARDS.map((r, i) => ({ op: 'set', at: `rewards/${newId()}`, data: cleanReward(r, i) })),
   ];

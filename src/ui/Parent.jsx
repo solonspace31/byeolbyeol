@@ -49,7 +49,7 @@ function Check({ v, act, pending, wants, hasChild, go, setAsk }) {
     <div class="scroll">
       <header class="top parent">
         <div><h1>{pending.length ? `확인할 미션 ${pending.length}개` : '확인'}</h1><p>{f.buddy ? `${josa(f.buddy.name, '은', '는')} 레벨 ${josa(lv.level, '이고', '고')}, 별 ${f.stars}개를 갖고 있어요.` : '아이 폰을 연결하면 캐릭터가 나타나요.'}</p></div>
-        {f.buddy && <Buddy kind={f.buddy.kind} stage={lv.stage} hat={f.equipped.hat} wear={f.equipped.wear} happy={!pending.length} label={f.buddy.name} />}
+        {f.buddy && <Buddy kind={f.buddy.kind} stage={lv.stage} hat={f.equipped.hat} wear={f.equipped.wear} face={f.equipped.face} happy={!pending.length} label={f.buddy.name} />}
       </header>
       <section class="pad">
         <div class="two quick"><button class="quiet" onClick={() => go('missions')}><Glyph name="pencil" size={20} />미션 고치기</button><button class="quiet" onClick={() => go('gifts')}><Glyph name="pencil" size={20} />선물 고치기</button></div>
