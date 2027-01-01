@@ -133,14 +133,14 @@ try {
   // 부모: 별 0으로 초기화 (레벨과 꾸미기는 그대로, 아이 폰에는 버튼이 없다)
   assert.match(await kid.page.locator('.hud .stars').innerText(), /[1-9]/);
   // 부모: 별 2개 중 1개만 줄이기
-  await mom.page.locator('.tabs button', { hasText: '미션' }).click(); await mom.tap('별 줄이기 (지금 2개)'); await mom.see('지금 모은 별은 2개예요'); await mom.see('줄이면 1개가 남아요');
-  await mom.tap('하나 많게'); await mom.see('줄이면 0개가 남아요'); await mom.tap('하나 적게'); await mom.shot('8f-cut'); await mom.wide('cut');
-  await mom.tap('1개 줄이기'); await mom.see('이제 1개예요'); await mom.see('별 줄이기 (지금 1개)'); await mom.shot('8g-cut-done');
-  await kid.page.locator('.hud .stars').filter({ hasText: '1', hasNotText: '2' }).waitFor(); assert.equal(await kid.page.getByText('별 줄이기').count(), 0);
+  await mom.page.locator('.tabs button', { hasText: '미션' }).click(); await mom.tap('별 줄이기 (지금 5개)'); await mom.see('지금 모은 별은 5개예요'); await mom.see('줄이면 4개가 남아요');
+  await mom.tap('하나 많게'); await mom.see('줄이면 3개가 남아요'); await mom.tap('하나 적게'); await mom.shot('8f-cut'); await mom.wide('cut');
+  await mom.tap('1개 줄이기'); await mom.see('이제 4개예요'); await mom.see('별 줄이기 (지금 4개)'); await mom.shot('8g-cut-done');
+  await kid.page.locator('.hud .stars').filter({ hasText: '4', hasNotText: '5' }).waitFor(); assert.equal(await kid.page.getByText('별 줄이기').count(), 0);
 
   await mom.tap('별 0으로 초기화'); await mom.see('모두 사라지고 되돌릴 수 없어요'); await mom.shot('8d-stars'); await mom.wide('stars');
   await mom.tap('아니요'); await mom.page.locator('.sheet').waitFor({ state: 'detached' });
-  assert.match(await kid.page.locator('.hud .stars').innerText(), /1/);
+  assert.match(await kid.page.locator('.hud .stars').innerText(), /4/);
   await mom.tap('별 0으로 초기화'); await mom.tap('별 0으로 만들기'); await mom.page.locator('.sheet').waitFor({ state: 'detached' });
   await kid.page.locator('.hud .stars').filter({ hasText: '0', hasNotText: /[1-9]/ }).waitFor();
   assert.match(await kid.page.locator('.hud').innerText(), /레벨 2/); assert.equal(await kid.page.getByText('초기화').count(), 0); await kid.shot('10b-zero');

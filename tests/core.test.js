@@ -188,6 +188,8 @@ test('꾸미기: 모자, 옷, 얼굴마다 고를 것이 넉넉하고 번호가 
   assert.deepEqual(['hat', 'wear', 'face'].map(count), [9, 10, 4]);
   for (const label of ['축구 유니폼', '야구 유니폼']) assert.equal(ITEMS.find((i) => i.label === label)?.slot, 'wear', label);
   assert.ok(ITEMS.length <= 60);
+  // 하루에 별 3~5개를 받는 아이가 며칠 안에 살 수 있어야 한다
+  assert.ok(Math.min(...ITEMS.map((i) => i.cost)) <= 2); assert.ok(Math.max(...ITEMS.map((i) => i.cost)) <= 12);
   for (const i of ITEMS) assert.ok(i.label && Number.isInteger(i.cost) && i.cost > 0, i.id);
 });
 
